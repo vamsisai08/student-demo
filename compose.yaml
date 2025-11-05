@@ -2,18 +2,36 @@ services:
   postgres:
     image: postgres:15
     environment:
-      POSTGRES_DB: studentdb
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mydb
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
     ports: ["5432:5432"]
 
   kafka:
     image: redpandadata/redpanda:v23.3.19
-    command: ["redpanda","start","--overprovisioned","--smp","1","--memory","1G","--mode","dev-container",
-              "--kafka-addr","PLAINTEXT://0.0.0.0:9092","--advertise-kafka-addr","PLAINTEXT://localhost:9092"]
-    ports: ["9092:9092"]
+    command: 
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp
+      - "1"
+      - --memory
+      - 1G
+      - --mode
+      - dev-container
+      - --kafka-addr
+      - PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr
+      - PLAINTEXT://localhost:9092
+      - --set
+      - redpanda.max_message_timestamp_delta_ms=999999999999
+    ports: 
+      - "9092:9092"
+      - "9644:9644"
 
   cassandra:
     image: cassandra:4.1
-    environment: ["CASSANDRA_CLUSTER_NAME=demo"]
+    environment: 
+      CASSANDRA_CLUSTER_NAME: demo
+      CASSANDRA_DC: datacenter1
     ports: ["9042:9042"]
